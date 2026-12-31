@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Payment Protection Simulator | Fraud Detection</title>
+    <link rel="stylesheet" href="payment.css">
+</head>
+
+<body>
+
+    <div class="payment-container">
+
+        <!-- HEADER -->
+        <header class="payment-header">
+            <div>
+                <h1>Real-Time Payment Protection Simulator</h1>
+                <p>Simulate payments across UPI, Card, Net Banking & Wallet with active ML risk intervention</p>
+                <div id="backendStatusPill" class="backend-status online" style="margin-top: 8px;">
+                    ● Checking Backend Connection...
+                </div>
+            </div>
+
+            <a href="/" class="back-button">
+                ← Back to Central Dashboard
+            </a>
+        </header>
+
+        <!-- SECURITY NOTICE -->
+        <section class="security-notice">
+            <span class="security-icon">🛡️</span>
+            <div>
+                <h3>Protected Simulation Environment</h3>
+                <p>
+                    All payment processing remains strictly simulated for security testing and academic analysis.
+                    No real banking APIs are queried, and no real currency is transferred.
+                </p>
+            </div>
+        </section>
+
+        <!-- QUICK TEST SCENARIO PRESETS -->
+        <section class="scenario-banner">
+            <span>⚡ Quick Simulation Scenarios:</span>
+            <div class="scenario-buttons">
+                <button type="button" class="scenario-btn low" onclick="loadSimScenario('LOW')">
+                    🟢 Scenario 1: Everyday Grocery (Low Risk)
+                </button>
+                <button type="button" class="scenario-btn med" onclick="loadSimScenario('MEDIUM')">
+                    🟡 Scenario 2: Off-Hours Value Spike (Medium Caution)
+                </button>
+                <button type="button" class="scenario-btn high" onclick="loadSimScenario('HIGH')">
+                    🔴 Scenario 3: Suspected Account Takeover (High Risk)
+                </button>
+            </div>
+        </section>
+
+        <!-- MAIN TWO-COLUMN LAYOUT -->
+        <main class="payment-layout">
+
+            <!-- LEFT: PAYMENT FORM -->
+            <section class="payment-card">
+                <div class="card-heading">
+                    <h2>Initiate Simulated Transfer</h2>
+                    <p>Enter recipient and channel details to test real-time fraud intervention.</p>
+                </div>
+
+                <form id="paymentForm" onsubmit="event.preventDefault(); initiatePaymentAnalysis();">
+
+                    <!-- PAYMENT METHOD VISUAL SELECTOR -->
+                    <div class="form-group">
+                        <label>Select Payment Method</label>
+                        <div class="method-selector">
+                            <button type="button" class="method-chip active" data-method="UPI" onclick="selectMethod('UPI')">
+                                <span class="chip-icon">📱</span>
+                                <span class="chip-name">UPI</span>
+                            </button>
+                            <button type="button" class="method-chip" data-method="Card" onclick="selectMethod('Card')">
+                                <span class="chip-icon">💳</span>
+                                <span class="chip-name">Card</span>
+                            </button>
+                            <button type="button" class="method-chip" data-method="NetBanking" onclick="selectMethod('NetBanking')">
+                                <span class="chip-icon">🏦</span>
+                                <span class="chip-name">Net Banking</span>
+                            </button>
+                            <button type="button" class="method-chip" data-method="Wallet" onclick="selectMethod('Wallet')">
+                                <span class="chip-icon">👛</span>
+                                <span class="chip-name">Wallet</span>
+                            </button>
+                        </div>
+                        <input type="hidden" id="paymentMethod" value="UPI" required>
+                    </div>
+
+                    <!-- RECIPIENT NAME -->
+                    <div class="form-group">
+                        <label for="recipientName">Recipient Name / Merchant</label>
+                        <input
+                            type="text"
+                            id="recipientName"
+                            placeholder="e.g. Fresh Groceries Mart"
+                            value="Fresh Groceries Mart"
+                            required
+                        >
+                    </div>
+
+                    <!-- RECIPIENT REFERENCE -->
+                    <div class="form-group">
+                        <label for="recipientId" id="recipientIdLabel">Recipient UPI ID / Reference</label>
+                        <input
+                            type="text"
+                            id="recipientId"
+                            placeholder="e.g. freshmart@upi"
+                            value="freshmart@upi"
+                            required
+                        >
+                    </div>
+
+                    <!-- AMOUNT -->
+                    <div class="form-group">
+                        <label for="paymentAmount">Payment Amount (₹)</label>
+                        <input
+                            type="number"
+                            id="paymentAmount"
+                            placeholder="Enter amount"
+                            min="1"
+                            step="0.01"
+                            value="450"
+                            required
+                        >
+                        <!-- Quick Amount Buttons -->
+                        <div class="quick-amounts">
+                            <button type="button" class="amt-btn" onclick="setQuickAmount(500)">₹500</button>
+                            <button type="button" class="amt-btn" onclick="setQuickAmount(2500)">₹2,500</button>
+                            <button type="button" class="amt-btn" onclick="setQuickAmount(15000)">₹15,000</button>
+                            <button type="button" class="amt-btn" onclick="setQuickAmount(85000)">₹85,000</button>
+                        </div>
+                    </div>
+
+                    <!-- ADVANCED SIMULATION DETAILS (CONTEXT DRAWER) -->
+                    <details class="advanced-details">
+                        <summary>⚙️ Advanced Behavioral & Device Context</summary>
+                        <p class="advanced-description">
+                            Configure user historical baseline and environment flags to test the interconnected ML model.
+                        </p>
+
+                        <div class="advanced-fields">
+                            <div class="form-group">
+                                <label for="simUserId">Simulated User ID</label>
+                                <input type="text" id="simUserId" name="user_id" value="U0001" placeholder="e.g. U0001" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="simTransactionHour">Transaction Hour (0–23)</label>
+                                <input type="number" id="simTransactionHour" name="transaction_hour" min="0" max="23" value="14" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="simRecentTransactions">Recent Burst Velocity (Tx count)</label>
+                                <input type="number" id="simRecentTransactions" name="recent_transactions" min="0" value="1" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="simLocationChanged">Location Shift Detected?</label>
+                                <select id="simLocationChanged" name="location_changed" required>
+                                    <option value="0" selected>No (Home Geolocation)</option>
+                                    <option value="1">Yes (New Foreign City/IP)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="simDeviceChanged">Device Shift Detected?</label>
+                                <select id="simDeviceChanged" name="device_changed" required>
+                                    <option value="0" selected>No (Trusted Hardware)</option>
+                                    <option value="1">Yes (Unrecognized Browser/Phone)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="simAccountAge">Account Age (Days)</label>
+                                <input type="number" id="simAccountAge" name="account_age_days" min="1" value="450" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="simFailedAttempts">Failed PIN / OTP Attempts</label>
+                                <input type="number" id="simFailedAttempts" name="failed_attempts" min="0" value="0" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="simInternational">Cross-Border Transaction?</label>
+                                <select id="simInternational" name="is_international" required>
+                                    <option value="0" selected>No (Domestic Transfer)</option>
+                                    <option value="1">Yes (International Beneficiary)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label for="simMerchantRisk">Beneficiary Risk Rating (1–5)</label>
+                                <select id="simMerchantRisk" name="merchant_risk" required>
+                                    <option value="1" selected>1 - Verified Established Merchant</option>
+                                    <option value="2">2 - Standard Registered Payee</option>
+                                    <option value="3">3 - Moderate Risk / P2P Transfer</option>
+                                    <option value="4">4 - High Risk (Gaming / Crypto / Disputes)</option>
+                                    <option value="5">5 - Critical Flagged Blacklist Merchant</option>
+                                </select>
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- ANALYZE BUTTON -->
+                    <button type="submit" id="analyzePaymentBtn">
+                        🛡️ Pay Now (Simulated Security Check) →
+                    </button>
+
+                    <p class="form-footnote">
+                        Every simulated payment is evaluated against the common Random Forest ML pipeline and behavior profile before completion.
+                    </p>
+                </form>
+            </section>
+
+            <!-- RIGHT: LIVE PAYMENT PREVIEW -->
+            <section class="preview-card">
+                <div class="preview-heading">
+                    <span>LIVE SIMULATION CARD</span>
+                    <span class="preview-status" id="liveStatusBadge">
+                        Awaiting Verification
+                    </span>
+                </div>
+
+                <div class="preview-icon">
+                    ₹
+                </div>
+
+                <h2 id="previewAmount">₹450.00</h2>
+                <p class="preview-subtitle">
+                    Digital Payment Preview
+                </p>
+
+                <div class="preview-divider"></div>
+
+                <div class="preview-details">
+                    <div class="preview-row">
+                        <span>Recipient</span>
+                        <strong id="previewRecipient">Fresh Groceries Mart</strong>
+                    </div>
+
+                    <div class="preview-row">
+                        <span>Identifier / Ref</span>
+                        <strong id="previewRecipientId">freshmart@upi</strong>
+                    </div>
+
+                    <div class="preview-row">
+                        <span>Payment Channel</span>
+                        <strong id="previewMethod">UPI</strong>
+                    </div>
+
+                    <div class="preview-row">
+                        <span>Simulation Status</span>
+                        <strong id="previewFlowStatus" style="color: #67e8f9;">Pre-Execution Check</strong>
+                    </div>
+                </div>
+
+                <div class="preview-security">
+                    <span>🛡️</span>
+                    <p>
+                        Dual-layer protection active: 60% Machine Learning probability model + 40% User Behaviour anomaly score.
+                    </p>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- =========================================
+             SIMULATION AUDIT TRAIL & RECORDS TABLE
+        ========================================= -->
+        <section class="audit-section">
+            <div class="audit-header">
+                <div>
+                    <h2>Simulation Records & Audit Trail</h2>
+                    <p>Comprehensive historical log of all payment attempts, warnings, cancellations, and simulated completions</p>
+                </div>
+
+                <div class="audit-actions">
+                    <button type="button" class="audit-btn refresh" onclick="loadSimulationHistory()">
+                        🔄 Refresh Audit Log
+                    </button>
+                    <button type="button" class="audit-btn clear" onclick="clearSimulationHistory()">
+                        🗑️ Clear Log
+                    </button>
+                </div>
+            </div>
+
+            <!-- Audit Counters -->
+            <div class="audit-counters">
+                <div class="counter-card">
+                    <span class="counter-num" id="cntTotal">0</span>
+                    <span class="counter-label">Total Attempts</span>
+                </div>
+                <div class="counter-card">
+                    <span class="counter-num" style="color: #16a34a;" id="cntCompleted">0</span>
+                    <span class="counter-label">Simulated Completions</span>
+                </div>
+                <div class="counter-card">
+                    <span class="counter-num" style="color: #dc2626;" id="cntCancelled">0</span>
+                    <span class="counter-label">Cancelled / Declined</span>
+                </div>
+                <div class="counter-card">
+                    <span class="counter-num" style="color: #d97706;" id="cntOverridden">0</span>
+                    <span class="counter-label">High-Risk Overrides</span>
+                </div>
+            </div>
+
+            <!-- Audit Table -->
+            <div class="table-container" style="margin-top: 20px;">
+                <table class="audit-table">
+                    <thead>
+                        <tr>
+                            <th>Ref Code</th>
+                            <th>Recipient</th>
+                            <th>Amount</th>
+                            <th>Channel</th>
+                            <th>ML Prob.</th>
+                            <th>Overall Risk</th>
+                            <th>Final Outcome</th>
+                            <th>Ack?</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="simAuditTableBody">
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 20px;">Loading simulation records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="payment-footer">
+            <p>
+                <b>Digital Payment Fraud Detection and Anomaly Analysis System</b> | Common Machine Learning Backend & SQLite Engine
+            </p>
+            <p>
+                Academic Prototype — Strictly Simulated Payment Execution
+            </p>
+        </footer>
+
+    </div>
+
+    <!-- =========================================
+         INTERVENTION MODAL 1: LOW RISK RECEIPT
+    ========================================= -->
+    <div id="lowRiskModal" class="sim-modal" hidden style="display: none;">
+        <div class="sim-modal-content success-card">
+            <div class="modal-icon-banner success">
+                ✅
+            </div>
+            <h2>Simulated Payment Completed</h2>
+            <p class="modal-subtitle">
+                Transaction verified with <b>LOW RISK</b> clearance. No suspicious fraud signals detected.
+            </p>
+
+            <div class="receipt-box">
+                <div class="receipt-row">
+                    <span>Reference Code:</span>
+                    <strong id="receiptRef">—</strong>
+                </div>
+                <div class="receipt-row">
+                    <span>Paid To:</span>
+                    <strong id="receiptRecipient">—</strong>
+                </div>
+                <div class="receipt-row">
+                    <span>Amount Transferred:</span>
+                    <strong id="receiptAmount" style="font-size: 17px; color: #166534;">—</strong>
+                </div>
+                <div class="receipt-row">
+                    <span>Payment Channel:</span>
+                    <strong id="receiptMethod">—</strong>
+                </div>
+                <div class="receipt-row">
+                    <span>ML Risk Score:</span>
+                    <strong id="receiptScore" style="color: #166534;">LOW (Cleared)</strong>
+                </div>
+                <div class="receipt-row">
+                    <span>Simulation Timestamp:</span>
+                    <strong id="receiptTime">—</strong>
+                </div>
+            </div>
+
+            <div class="modal-btn-row">
+                <button type="button" class="btn-primary" onclick="closeAllModals()">
+                    ✓ Done & Return to Simulator
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         INTERVENTION MODAL 2: MEDIUM RISK CAUTION
+    ========================================= -->
+    <div id="medRiskModal" class="sim-modal" hidden style="display: none;">
+        <div class="sim-modal-content caution-card">
+            <div class="modal-icon-banner caution">
+                ⚠️
+            </div>
+            <h2 style="color: #b45309;">Caution: Elevated Risk Detected</h2>
+            <p class="modal-subtitle">
+                This transaction deviates from your customary baseline. Please verify the payee before continuing.
+            </p>
+
+            <div class="anomaly-summary-box">
+                <div class="risk-metric-pill">
+                    <span>ML Fraud Probability: <b id="medMlProb">0%</b></span>
+                    <span>Behavior Anomaly: <b id="medBehScore">0/100</b></span>
+                    <span>Overall Score: <b id="medOverallScore">0/100</b></span>
+                </div>
+                <h4>Detected Caution Indicators:</h4>
+                <ul id="medFactorsList"></ul>
+            </div>
+
+            <p style="font-size: 13px; color: #64748b; margin: 15px 0;">
+                Would you like to abort this transaction or proceed with simulated payment?
+            </p>
+
+            <div class="modal-btn-row">
+                <button type="button" class="btn-secondary" onclick="cancelSimulatedPayment('User cancelled after medium risk caution warning')">
+                    ❌ Cancel Payment (Recommended)
+                </button>
+                <button type="button" class="btn-warning" onclick="confirmSimulatedPayment(0)">
+                    ⚠️ Continue & Complete Payment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         INTERVENTION MODAL 3: HIGH RISK FRAUD ALERT
+    ========================================= -->
+    <div id="highRiskModal" class="sim-modal" hidden style="display: none;">
+        <div class="sim-modal-content critical-card">
+            <div class="modal-icon-banner critical">
+                🛑
+            </div>
+            <h2 style="color: #b91c1c;">CRITICAL FRAUD WARNING</h2>
+            <p class="modal-subtitle">
+                High-confidence fraud markers identified! Real-time banking systems would block this transaction immediately.
+            </p>
+
+            <div class="anomaly-summary-box critical-box">
+                <div class="risk-metric-pill critical-pill">
+                    <span>ML Probability: <b id="highMlProb">0%</b></span>
+                    <span>Behavior Score: <b id="highBehScore">0/100</b></span>
+                    <span>Combined Risk: <b id="highOverallScore" style="color: #dc2626;">0/100</b></span>
+                </div>
+                <h4 style="color: #991b1b;">Severe Risk Anomalies Flagged:</h4>
+                <ul id="highFactorsList" style="color: #7f1d1d;"></ul>
+            </div>
+
+            <!-- MANDATORY RISK ACKNOWLEDGEMENT -->
+            <div class="mandatory-ack-box">
+                <label class="ack-checkbox-label">
+                    <input type="checkbox" id="mandatoryRiskCheck" onchange="toggleHighRiskOverrideBtn()">
+                    <span>
+                        <b>Mandatory Security Acknowledgement:</b> I understand that this simulated transaction exhibits critical fraud signals. I acknowledge the high financial risk and explicitly authorize simulated execution.
+                    </span>
+                </label>
+            </div>
+
+            <div class="modal-btn-row">
+                <button type="button" class="btn-secondary" onclick="cancelSimulatedPayment('Transaction declined due to severe fraud alert')">
+                    🛑 Decline & Cancel Payment (Safe Action)
+                </button>
+                <button type="button" class="btn-danger" id="highRiskOverrideBtn" disabled onclick="confirmSimulatedPayment(1)">
+                    ⚠️ Override Risk & Proceed
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="payment.js"></script>
+</body>
+</html>

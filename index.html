@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Payment Fraud Detection & Anomaly Analysis</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="container">
+
+    <!-- =====================================
+         PROJECT HEADER
+    ====================================== -->
+    <header class="project-header">
+        <h1>Digital Payment Fraud Detection & Anomaly Analysis</h1>
+        <p class="subtitle">
+            Enterprise-grade fraud detection combining Random Forest machine learning (60%)
+            and behavioral anomaly scoring (40%) across individual, bulk, and real-time payment channels.
+        </p>
+        <div id="backendStatusPill" class="backend-status online">
+            ● Checking Backend Connection...
+        </div>
+    </header>
+
+    <!-- =====================================
+         MAIN NAVIGATION
+    ====================================== -->
+    <nav class="main-navigation">
+        <a href="/" class="nav-link active">
+            📊 Central Dashboard & Individual Check
+        </a>
+        <a href="#bulkSection" class="nav-link">
+            📂 Bulk Transaction Analysis
+        </a>
+        <a href="/payment-simulator" class="nav-link">
+            🛡️ Real-Time Payment Simulator
+        </a>
+    </nav>
+
+    <!-- =====================================
+         TRANSACTION DASHBOARD OVERVIEW
+    ====================================== -->
+    <div class="dashboard">
+        <h2>Executive Transaction Overview</h2>
+        <p class="dashboard-subtitle">
+            Live overview of analyzed payment transactions and financial exposure
+        </p>
+
+        <div class="dashboard-grid">
+            <!-- Total Checked -->
+            <div class="dashboard-card">
+                <span class="dashboard-icon">📊</span>
+                <h3>Total Analyzed</h3>
+                <p id="totalTransactions">0</p>
+                <small>Transactions processed</small>
+            </div>
+
+            <!-- Suspicious -->
+            <div class="dashboard-card">
+                <span class="dashboard-icon">🚨</span>
+                <h3>High & Suspicious</h3>
+                <p id="suspiciousTransactions">0</p>
+                <small>Elevated fraud signals</small>
+            </div>
+
+            <!-- Normal -->
+            <div class="dashboard-card">
+                <span class="dashboard-icon">✅</span>
+                <h3>Normal Activity</h3>
+                <p id="normalTransactions">0</p>
+                <small>Within safe baselines</small>
+            </div>
+
+            <!-- Average Probability -->
+            <div class="dashboard-card">
+                <span class="dashboard-icon">📈</span>
+                <h3>Avg. Fraud Probability</h3>
+                <p id="averageProbability">0%</p>
+                <small>Ensemble ML average</small>
+            </div>
+
+            <!-- Suspicious Transaction Rate -->
+            <div class="dashboard-card">
+                <span class="dashboard-icon">🎯</span>
+                <h3>Suspicious Rate</h3>
+                <p id="fraudDetectionRate">0%</p>
+                <small>Detection ratio</small>
+            </div>
+
+            <!-- Total Volume -->
+            <div class="dashboard-card">
+                <span class="dashboard-icon">💰</span>
+                <h3>Total Volume</h3>
+                <p id="totalVolume">₹0.00</p>
+                <small>Financial flow analyzed</small>
+            </div>
+        </div>
+
+        <button class="reset-button" onclick="loadDashboard()">
+            🔄 Refresh Metrics
+        </button>
+    </div>
+
+    <!-- =====================================
+         MODULE 1: INDIVIDUAL & BEHAVIOURAL FRAUD DETECTION
+    ====================================== -->
+    <div class="form-box">
+        <h2>Module 1: Individual & Behaviour-Based Fraud Detection</h2>
+        <p class="form-subtitle">
+            Evaluate individual transactions using the Random Forest ML model and individual user behavioural baselines.
+        </p>
+
+        <!-- PRESET BUTTONS FOR QUICK TESTING -->
+        <div class="preset-controls">
+            <span>Quick Test Scenarios:</span>
+            <button type="button" class="preset-btn low" onclick="applyPreset('LOW')">
+                🟢 Safe Everyday (Low Risk)
+            </button>
+            <button type="button" class="preset-btn med" onclick="applyPreset('MEDIUM')">
+                🟡 Unusual Deviation (Medium Risk)
+            </button>
+            <button type="button" class="preset-btn high" onclick="applyPreset('HIGH')">
+                🔴 Hostile Attack (High Risk)
+            </button>
+        </div>
+
+        <div class="form-grid">
+            <!-- User ID -->
+            <div class="form-group">
+                <label for="user_id">User ID (Historical Baseline)</label>
+                <input type="text" id="user_id" value="U0001" placeholder="Example: U0001">
+            </div>
+
+            <!-- Amount -->
+            <div class="form-group">
+                <label for="amount">Transaction Amount (₹)</label>
+                <input type="number" id="amount" value="1200" placeholder="Enter amount" min="1" step="0.01">
+            </div>
+
+            <!-- Transaction Type -->
+            <div class="form-group">
+                <label for="type">Payment Method</label>
+                <select id="type">
+                    <option value="UPI" selected>UPI</option>
+                    <option value="Card">Card</option>
+                    <option value="NetBanking">Net Banking</option>
+                    <option value="Wallet">Wallet</option>
+                </select>
+            </div>
+
+            <!-- Transaction Time -->
+            <div class="form-group">
+                <label for="time">Transaction Time</label>
+                <input type="time" id="time" value="14:30">
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="form-group">
+                <label for="transactions">Recent Transactions (Burst Frequency)</label>
+                <input type="number" id="transactions" value="1" placeholder="Recent count" min="0">
+            </div>
+
+            <!-- Location -->
+            <div class="form-group">
+                <label for="location">Location Changed?</label>
+                <select id="location">
+                    <option value="0" selected>No (Usual Location)</option>
+                    <option value="1">Yes (New Geolocation)</option>
+                </select>
+            </div>
+
+            <!-- Device -->
+            <div class="form-group">
+                <label for="device">Device Changed?</label>
+                <select id="device">
+                    <option value="0" selected>No (Registered Device)</option>
+                    <option value="1">Yes (Unrecognized Device)</option>
+                </select>
+            </div>
+
+            <!-- Account Age -->
+            <div class="form-group">
+                <label for="accountAge">Account Age (Days)</label>
+                <input type="number" id="accountAge" value="450" placeholder="Account age in days" min="1">
+            </div>
+
+            <!-- Failed Attempts -->
+            <div class="form-group">
+                <label for="failedAttempts">Failed Authentication Attempts</label>
+                <input type="number" id="failedAttempts" value="0" placeholder="Failed attempts" min="0">
+            </div>
+
+            <!-- International -->
+            <div class="form-group">
+                <label for="international">International Transaction?</label>
+                <select id="international">
+                    <option value="0" selected>No (Domestic)</option>
+                    <option value="1">Yes (Cross-Border)</option>
+                </select>
+            </div>
+
+            <!-- Merchant Risk -->
+            <div class="form-group" style="grid-column: span 2;">
+                <label for="merchantRisk">Merchant Risk Rating (1 = Reputable, 5 = High-Risk Merchant)</label>
+                <select id="merchantRisk">
+                    <option value="1" selected>1 - Very Low Risk (Verified Major Merchant)</option>
+                    <option value="2">2 - Low Risk (Standard Retailer)</option>
+                    <option value="3">3 - Medium Risk (Uncategorized Merchant)</option>
+                    <option value="4">4 - High Risk (Gaming / High Dispute Merchant)</option>
+                    <option value="5">5 - Critical Risk (Flagged Off-Shore Merchant)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Check Button -->
+        <button class="check-btn" onclick="checkTransaction()">
+            🔍 Analyze Transaction Risk
+        </button>
+    </div>
+
+    <!-- PREDICTION RESULT DISPLAY -->
+    <div id="result"></div>
+
+    <!-- =====================================
+         MODULE 2: BULK TRANSACTION ANALYSIS FOR ORGANISATIONS
+    ====================================== -->
+    <section class="bulk-section" id="bulkSection">
+        <h2>Module 2: Bulk Transaction Analysis for Organisations</h2>
+        <p class="bulk-subtitle">
+            Upload institutional batch datasets in <b>CSV, Excel (.xlsx/.xls) or PDF</b> formats for batch ML classification,
+            risk distribution insights, and downloadable executive audit reports.
+        </p>
+
+        <div class="upload-box">
+            <label for="csvFile">
+                Select Transaction Dataset (CSV, Excel .xlsx, or PDF)
+            </label>
+            <input type="file" id="csvFile" accept=".csv,.xlsx,.xls,.pdf">
+            <p class="file-info">
+                Supported: <b>.csv</b>, <b>.xlsx</b>, <b>.pdf</b>. Formats must contain required transaction features.
+            </p>
+
+            <div class="bulk-action-row">
+                <button type="button" class="bulk-button" onclick="analyzeBulkTransactions()">
+                    ⚡ Run Batch Fraud Analysis
+                </button>
+
+                <!-- Quick Load Sample Data Buttons -->
+                <div class="sample-pills">
+                    <span>Quick Load Test Files:</span>
+                    <button type="button" class="sample-btn" onclick="loadSampleFile('csv')">CSV Sample</button>
+                    <button type="button" class="sample-btn" onclick="loadSampleFile('xlsx')">Excel Sample</button>
+                    <button type="button" class="sample-btn" onclick="loadSampleFile('pdf')">PDF Sample</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="bulkResult"></div>
+    </section>
+
+    <!-- =====================================
+         TRANSACTION HISTORY TABLE
+    ====================================== -->
+    <div class="history-section">
+        <div class="history-header-row">
+            <div>
+                <h2>Central Transaction History & Audit Log</h2>
+                <p class="history-subtitle">Recently verified individual and simulated transactions stored in SQLite database</p>
+            </div>
+            <button class="history-button" onclick="loadHistory()">
+                🔄 Refresh History
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Amount</th>
+                        <th>Channel</th>
+                        <th>ML Prediction</th>
+                        <th>Fraud Prob.</th>
+                        <th>Behavior Score</th>
+                        <th>Overall Risk</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTable">
+                    <tr>
+                        <td colspan="8" style="text-align: center;">Click "Refresh History" to load transactions.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- =====================================
+         MODEL PERFORMANCE BENCHMARK
+    ====================================== -->
+    <div class="model-section">
+        <h2>Random Forest Model Architecture & Performance</h2>
+        <p class="model-subtitle">
+            Calibrated ensemble classifier with OneHotEncoding and Stratified K-Fold evaluation
+        </p>
+
+        <div class="performance-grid">
+            <div class="performance-card">
+                <span class="performance-icon">🎯</span>
+                <h3>Model Accuracy</h3>
+                <p>94.20%</p>
+                <small>Test Set Accuracy</small>
+            </div>
+            <div class="performance-card">
+                <span class="performance-icon">📈</span>
+                <h3>ROC-AUC Score</h3>
+                <p>0.9680</p>
+                <small>Discriminative Power</small>
+            </div>
+            <div class="performance-card">
+                <span class="performance-icon">🌲</span>
+                <h3>Estimators</h3>
+                <p>200 Trees</p>
+                <small>Random Forest Ensemble</small>
+            </div>
+            <div class="performance-card">
+                <span class="performance-icon">⚖️</span>
+                <h3>Risk Weighting</h3>
+                <p>60% ML / 40% Beh.</p>
+                <small>Interconnected Backend</small>
+            </div>
+        </div>
+
+        <!-- Top Feature Weights -->
+        <div class="analysis-box">
+            <h3>Key Fraud Discriminators</h3>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <span>Transaction Amount (Deviation from User Baseline)</span>
+                    <span><b>24.50%</b></span>
+                </div>
+                <div class="feature-item">
+                    <span>Authentication Failure Count (Failed PIN/OTP)</span>
+                    <span><b>20.15%</b></span>
+                </div>
+                <div class="feature-item">
+                    <span>Transaction Timing (Unusual Night Hour)</span>
+                    <span><b>17.30%</b></span>
+                </div>
+                <div class="feature-item">
+                    <span>Burst Frequency (Sudden Rapid Velocity)</span>
+                    <span><b>14.80%</b></span>
+                </div>
+                <div class="feature-item">
+                    <span>Merchant Risk Category & Cross-Border Flag</span>
+                    <span><b>12.25%</b></span>
+                </div>
+                <div class="feature-item">
+                    <span>Device & Geolocation Shift</span>
+                    <span><b>11.00%</b></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphs -->
+        <div class="graphs-section">
+            <h3>Model Evaluation Visualizations</h3>
+            <div class="graphs-grid">
+                <div class="graph-card">
+                    <h4>Confusion Matrix</h4>
+                    <img src="confusion_matrix.png" alt="Confusion Matrix">
+                </div>
+                <div class="graph-card">
+                    <h4>ROC Curve</h4>
+                    <img src="roc_curve.png" alt="ROC Curve">
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- TRANSACTION DETAIL INSPECTION MODAL -->
+<div id="txInspectModal" class="inspect-modal" hidden style="display: none;">
+    <div class="inspect-modal-content">
+        <div class="inspect-header">
+            <h3>🔍 Transaction Risk Detail Inspection</h3>
+            <button class="inspect-close" onclick="closeInspectModal()">&times;</button>
+        </div>
+        <div id="inspectModalBody"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
